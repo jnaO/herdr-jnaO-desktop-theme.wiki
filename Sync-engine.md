@@ -4,6 +4,8 @@
 
 ## Trigger condition
 
+The launchd agent from `tools/install --watch` (`tools/launchd/sync.plist.template`) runs `tools/sync` on any write to `<home>/installed.json` (`WatchPaths`, `ThrottleInterval` 30, no `RunAtLoad`). launchd gives the job a bare PATH, so install bakes the folders of `herdr-app`, `git` and `jq` into the plist; moving the repo or those tools means re-running `--watch`.
+
 The run compares the current `installed.json` hashes of exactly the keys in `upstream/manifest.json` `.hashes` (the clone sources plus `layout:<src>`) with the manifest. Equal → exit 0 with no output, log line or notification. `installed.json` is rewritten on every Herdr start, so this comparison, not the file's mtime, decides whether anything happened.
 
 Before comparing it waits (up to 60 s) until `installed.json` and the shipped `mods/` have not changed for 5 s, and takes a `mkdir` lock in the state folder; a second concurrent run exits 0.
@@ -58,6 +60,7 @@ Outcomes (`applied`, `conflict`, `check failed`, `rolled back`, `blocked`) each 
 | File | Role |
 |---|---|
 | `tools/sync` | trigger check, staging merge, apply, rollback, notification |
+| `tools/launchd/sync.plist.template` | the launchd agent; `@NAME@` placeholders filled by `tools/install --watch` |
 | `tools/radius` | the 2px corner rule; skip patterns at its top |
 | `tools/snapshot-upstream` | advances `upstream/` after an apply |
 | `upstream/` | the merge base; must match the version the clones record |
