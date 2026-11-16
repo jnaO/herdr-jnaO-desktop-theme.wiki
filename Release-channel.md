@@ -90,4 +90,5 @@ The `installed` toast has no click action: whether a toast action `{ name: "<mod
 - Publishing and subscribing are exclusive roles per clone: `tools/sync` commits locally, and a clone with local commits can't fast-forward (`blocked`).
 - `git archive` stamps every file with the commit time; without fresh mtimes, install's `rsync` skips a changed file of the same size whose mtime matches the previous install.
 
+- A network filter such as Little Snitch can refuse git's HTTPS connection to github.com when launchd runs the update agent, though a manual `tools/update` works: `update.log` gets a `failed fetch` line and Herdr shows a "Theme update failed" toast. An allow rule for git (`git-remote-https`) fixes it. To check, run `launchctl kickstart -k gui/$(id -u)/local.<clone>.update` (`<clone>` is the clone's directory name) and read `update.log`.
 - A sync commit is a local commit on the owner's machine; it is released only once its PR merges into main.
