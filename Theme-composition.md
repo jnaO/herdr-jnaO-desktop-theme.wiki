@@ -35,7 +35,7 @@ All three skip Herdr's generated `*.d.ts` and `jsconfig.json` (`RSYNC_EXCLUDES`)
 
 ## Licence headers
 
-Every `.js` file in a clone that has an upstream counterpart starts with `// Modified from Herdr's "<src>" mod (Apache-2.0); see NOTICE.` `machine.js` is original and has none. The header is in the live home too, so merges carry it.
+Every `.js` file in a clone that has an upstream counterpart starts with `// Modified from Herdr's "<src>" mod (Apache-2.0); see NOTICE.` `machine.js` and `jnao-workspace-status/updates.js` are original and have none; the sync's merge table keeps them as the clone's own files. The header is in the live home too, so merges carry it.
 
 ## Key Files
 

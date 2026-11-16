@@ -4,7 +4,7 @@
 
 ## Trigger condition
 
-The launchd agent from `tools/install --watch` (`tools/launchd/sync.plist.template`) runs `tools/sync` on any write to `<home>/installed.json` (`WatchPaths`, `ThrottleInterval` 30, no `RunAtLoad`). launchd gives the job a bare PATH, so install bakes the folders of `herdr-app`, `git` and `jq` into the plist; moving the repo or those tools means re-running `--watch`.
+The launchd agent from `tools/install --watch` (refused while the client update agent from `--subscribe` is installed; see Release channel) (`tools/launchd/sync.plist.template`) runs `tools/sync` on any write to `<home>/installed.json` (`WatchPaths`, `ThrottleInterval` 30, no `RunAtLoad`). launchd gives the job a bare PATH, so install bakes the folders of `herdr-app`, `git` and `jq` into the plist, with `HERDR_APP_HOME` and `XDG_STATE_HOME`; moving the repo or those tools means re-running `--watch`.
 
 The run compares the current `installed.json` hashes of exactly the keys in `upstream/manifest.json` `.hashes` (the clone sources plus `layout:<src>`) with the manifest. Equal → exit 0 with no output, log line or notification. `installed.json` is rewritten on every Herdr start, so this comparison, not the file's mtime, decides whether anything happened.
 
@@ -38,18 +38,18 @@ Every staged mod then goes through `herdr-app check`, which accepts a folder any
 
 ## Apply
 
-Only when there are no conflicts, no failed checks and the repo tree is clean:
+Only when there are no conflicts, no failed checks and the repo tree is clean. The backup, restore, live check, lock and notification are the `tools/lib.sh` helpers `backup_theme`, `restore_theme`, `live_check`, `take_lock` and `notify`, shared with `tools/update`:
 
-1. Back up the live clones and layout to `backups/<timestamp>/` (last five kept).
+1. Back up the live clones, the layout and its colour theme (`themes/jnaO.json`) to `backups/<timestamp>/`, with `mods.txt` (the mods backed up) and `release` (the installed release tag, empty on the owner's machine); last five kept.
 2. Per mod: copy the live `*.d.ts` / `jsconfig.json` into the staged folder, move the live folder to `staging/replaced/`, move the staged folder in.
-3. `herdr-app check` every live mod and read `herdr-app status` `.errors` (skipped when no window answers). Any failure → restore the backup byte for byte, outcome `rolled back`.
+3. `herdr-app check` every live mod and read `herdr-app status` `.errors` (skipped when no window answers). Any failure → restore the backup byte for byte (every mod in `mods.txt` is removed, then the backed-up ones copied back), outcome `rolled back`.
 4. `tools/snapshot-upstream --from <theirs>`, `tools/export`, `git commit -m "Sync theme onto Herdr <version>"`. **Never pushes.**
 
 Outcomes (`applied`, `conflict`, `check failed`, `rolled back`, `blocked`) each append one line to `sync.log` and post an `osascript` notification. Exit 0 = nothing changed or applied (dry run: clean); 1 otherwise.
 
 ## State folder
 
-`${XDG_STATE_HOME:-~/.local/state}/herdr-jnaO-desktop-theme/`: `staging/` (with `report.txt`, rebuilt each run), `backups/`, `sync.log`, `lock`.
+`${XDG_STATE_HOME:-~/.local/state}/herdr-jnaO-desktop-theme/`: `staging/` (with `report.txt`, rebuilt each run), `backups/`, `sync.log`, `lock` (shared with `tools/update`, so the two never run at once).
 
 ## Rehearsing
 
@@ -59,7 +59,8 @@ Outcomes (`applied`, `conflict`, `check failed`, `rolled back`, `blocked`) each 
 
 | File | Role |
 |---|---|
-| `tools/sync` | trigger check, staging merge, apply, rollback, notification |
+| `tools/sync` | trigger check, staging merge, apply |
+| `tools/lib.sh` | `take_lock`, `notify`, `backup_theme`, `restore_theme`, `live_check` |
 | `tools/launchd/sync.plist.template` | the launchd agent; `@NAME@` placeholders filled by `tools/install --watch` |
 | `tools/radius` | the 2px corner rule; skip patterns at its top |
 | `tools/snapshot-upstream` | advances `upstream/` after an apply |

@@ -20,6 +20,7 @@ It deliberately does **not** match the login name: the login equals the theme's 
 | `tools/privacy-check` | tracked and untracked-but-not-ignored (`git grep --untracked`) |
 | `tools/privacy-check --staged` | the index (`git grep --cached`), used by `tools/hooks/pre-commit` |
 | `.github/workflows/privacy.yml` | the checkout, on every push and pull request |
+| `.github/workflows/release.yml` | the checkout, on every push to main, before a release is cut; release notes are commit subjects, which no invocation scans |
 
 The hook needs `git config core.hooksPath tools/hooks` once per clone.
 
@@ -30,6 +31,7 @@ The hook needs `git config core.hooksPath tools/hooks` once per clone.
 | `tools/privacy-check` | the patterns and the scan |
 | `tools/hooks/pre-commit` | runs it with `--staged` |
 | `.github/workflows/privacy.yml` | runs it in CI |
+| `.github/workflows/release.yml` | runs it before every release |
 | `.gitignore` | keeps Herdr session state (`layouts/.state/`, `settings.json`, `view.json`, `window.json`, `shared.json`, `seen.json`, `installed.json`, `telemetry/`) and generated files out |
 
 ## Gotchas
