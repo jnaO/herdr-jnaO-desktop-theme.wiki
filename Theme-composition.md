@@ -19,7 +19,7 @@ The Herdr home (`$HERDR_APP_HOME`, else `~/.config/herdr-app`) is where the them
 | Direction | Tool | Rules |
 |---|---|---|
 | home → repo | `tools/export` | mirror: deletes repo files missing in the home; refuses when any clone's `cloned_from.version` differs from `upstream/manifest.json`; validates colour themes before writing anything |
-| repo → home | `tools/install` | replaces the layout, its mods and its own colour theme; never overwrites `keys.json` or another same-named colour theme |
+| repo → home | `tools/install` | replaces the layout, its mods and every colour theme the layout names; never overwrites `keys.json`, and skips any other colour theme already in the home |
 | shipped → `upstream/` | `tools/snapshot-upstream [--from <home>]` | refuses when a clone was cloned from another version than `update-notes.json` `last_run` |
 
 All three skip Herdr's generated `*.d.ts` and `jsconfig.json` (`RSYNC_EXCLUDES`).
