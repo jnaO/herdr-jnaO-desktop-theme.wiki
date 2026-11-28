@@ -7,7 +7,7 @@ What belongs to the theme, how the tools find it, and the Herdr rules that shape
 One layout, `layouts/jnaO.json`. Everything else is found by following references from it, so there is no list of mods or colour themes to keep in sync:
 
 - **Mods:** `theme_mods` in `tools/lib.sh` starts from every `"mod": "…"` and `"terminal_menu": "…"` in the layout, then follows `mod: "…"` references inside each mod's `.js` (this is how `jnao-new-menu`, opened only from `jnao-tabs`, is found). A referenced mod counts only if its `mod.json` has `cloned_from`; references to Herdr's shipped mods (e.g. `mods/workspace-chrome/plus.svg` assets) are left alone.
-- **Colour themes:** `theme_colors` in `tools/lib.sh` reads the layout's root `theme` (a name or `{light, dark}`) and drops Herdr's built-in presets (`HERDR_PRESETS`). The layout names `jnaO`, and a theme named like its layout is that layout's own, so Herdr offers it only there.
+- **Colour themes:** `theme_colors` in `tools/lib.sh` reads the layout's root `theme` (a name or `{light, dark}`) and drops Herdr's built-in presets (`HERDR_PRESETS`). The layout names `jnaO-light` (light) and `jnaO` (dark), and a theme named like its layout is that layout's own, so Herdr offers it only there.
 - **`keys.json`** ships as a reference copy.
 
 `THEME_LAYOUT` in `tools/lib.sh` is THE one place the theme's name lives.
