@@ -42,7 +42,7 @@ Only when there are no conflicts, no failed checks and the repo tree is clean. T
 
 1. Back up the live clones, the layout and the colour themes the home's or the repo's layout names to `backups/<timestamp>/`, with `mods.txt` (the mods backed up), `themes.txt` (those themes) and `release` (the installed release tag, empty on the owner's machine); last five kept.
 2. Per mod: copy the live `*.d.ts` / `jsconfig.json` into the staged folder, move the live folder to `staging/replaced/`, move the staged folder in.
-3. `herdr-app check` every live mod and read `herdr-app status` `.errors` (skipped when no window answers). Any failure → restore the backup byte for byte (every mod in `mods.txt` is removed, then the backed-up ones copied back), outcome `rolled back`.
+3. `herdr-app check` every live mod and read `herdr-app status` `.errors` (skipped when no window answers). Any failure → restore the backup byte for byte (every mod in `mods.txt` and every theme in `themes.txt` is removed, then the backed-up ones copied back), outcome `rolled back`.
 4. `tools/snapshot-upstream --from <theirs>`, `tools/export`, `git commit -m "Sync theme onto Herdr <version>"`. **Never pushes.**
 
 Outcomes (`applied`, `conflict`, `check failed`, `rolled back`, `blocked`) each append one line to `sync.log` and post an `osascript` notification. Exit 0 = nothing changed or applied (dry run: clean); 1 otherwise.
